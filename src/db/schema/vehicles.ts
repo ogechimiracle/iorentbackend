@@ -13,6 +13,7 @@ import {
    check,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+import { relations } from "drizzle-orm";
 import {
    vehicleConditionEnum,
    vehicleOperationalStatusEnum,
@@ -197,4 +198,106 @@ export const vehicleDocuments = pgTable(
          .defaultNow(),
    },
    (t) => [index("vehicle_documents_vehicle_idx").on(t.vehicleId)],
+);
+
+
+// ----------------------------------------------------------------------
+// 1. Vehicle Makes Relations
+// ----------------------------------------------------------------------
+export const vehicleMakesRelations = relations(vehicleMakes, ({ many }) => ({
+   models: many(vehicleModels),
+   vehicles: many(vehicles),
+}));
+
+// ----------------------------------------------------------------------
+// 2. Vehicle Models Relations
+// ----------------------------------------------------------------------
+export const vehicleModelsRelations = relations(vehicleModels, ({ one, many }) => ({
+   make: one(vehicleMakes, {
+      fields: [vehicleModels.makeId],
+      references: [vehicleMakes.id],
+   }),
+   vehicles: many(vehicles),
+}));
+
+// ----------------------------------------------------------------------
+// 3. Vehicle Categories Relations
+// ----------------------------------------------------------------------
+export const vehicleCategoriesRelations = relations(vehicleCategories, ({ many }) => ({
+   vehicles: many(vehicles),
+}));
+
+// ----------------------------------------------------------------------
+// 4. Vehicle Features Relations
+// ----------------------------------------------------------------------
+export const vehicleFeaturesRelations = relations(vehicleFeatures, ({ many }) => ({
+   featureAssignments: many(vehicleFeatureAssignments),
+}));
+
+// ----------------------------------------------------------------------
+// 5. Vehicles Relations (Main Table)
+// ----------------------------------------------------------------------
+export const vehiclesRelations = relations(vehicles, ({ one, many }) => ({
+   make: one(vehicleMakes, {
+      fields: [vehicles.makeId],
+      references: [vehicleMakes.id],
+   }),
+   model: one(vehicleModels, {
+      fields: [vehicles.modelId],
+      references: [vehicleModels.id],
+   }),
+   category: one(vehicleCategories, {
+      fields: [vehicles.categoryId],
+      references: [vehicleCategories.id],
+   }),
+   // Lazy function () => users protects against circular import issues
+   owner: one(users, {
+      fields: [vehicles.ownerUserId],
+      references: [users.id],
+   }),
+   creator: one(users, {
+      fields: [vehicles.createdBy],
+      references: [users.id],
+      relationName: "vehicle_created_by", // Disambiguates multiple relations to `users`
+   }),
+   images: many(vehicleImages),
+   documents: many(vehicleDocuments),
+   featureAssignments: many(vehicleFeatureAssignments),
+}));
+
+// ----------------------------------------------------------------------
+// 6. Vehicle Images Relations
+// ----------------------------------------------------------------------
+export const vehicleImagesRelations = relations(vehicleImages, ({ one }) => ({
+   vehicle: one(vehicles, {
+      fields: [vehicleImages.vehicleId],
+      references: [vehicles.id],
+   }),
+}));
+
+// ----------------------------------------------------------------------
+// 7. Vehicle Documents Relations
+// ----------------------------------------------------------------------
+export const vehicleDocumentsRelations = relations(vehicleDocuments, ({ one }) => ({
+   vehicle: one(vehicles, {
+      fields: [vehicleDocuments.vehicleId],
+      references: [vehicles.id],
+   }),
+}));
+
+// ----------------------------------------------------------------------
+// 8. Vehicle Feature Assignments Relations (Junction Table)
+// ----------------------------------------------------------------------
+export const vehicleFeatureAssignmentsRelations = relations(
+   vehicleFeatureAssignments,
+   ({ one }) => ({
+      vehicle: one(vehicles, {
+         fields: [vehicleFeatureAssignments.vehicleId],
+         references: [vehicles.id],
+      }),
+      feature: one(vehicleFeatures, {
+         fields: [vehicleFeatureAssignments.featureId],
+         references: [vehicleFeatures.id],
+      }),
+   }),
 );

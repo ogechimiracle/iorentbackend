@@ -10,6 +10,25 @@
 
 // export const db = drizzle(client, { schema });
 
+
+// import 'dotenv/config';
+// import { drizzle } from 'drizzle-orm/node-postgres';
+
+// import * as schema from './schema/index';
+
+// export const db = drizzle(process.env.DATABASE_URL!,{
+//    schema,
+// });
+
+
 import 'dotenv/config';
 import { drizzle } from 'drizzle-orm/node-postgres';
-export const db = drizzle(process.env.DATABASE_URL!);
+import { Pool } from 'pg';
+
+import * as schema from './schema/index';
+
+const pool = new Pool({
+   connectionString: process.env.DATABASE_URL!,
+});
+
+export const db = drizzle(pool, { schema });

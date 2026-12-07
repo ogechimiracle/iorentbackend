@@ -2,6 +2,8 @@ import { db } from "../../db"
 import { vehicleCategories, vehicleMakes, vehicleModels, vehicleOperationalStatusEnum, vehicleOwnershipTypeEnum, vehicles } from "../../db/schema"
 import { randomUUID } from "node:crypto";
 import { vehicleConditionEnum } from "../../db/schema";
+import { eq } from "drizzle-orm";
+
 
 
 type VehicleCondition = (typeof vehicleConditionEnum.enumValues)[number];
@@ -117,4 +119,22 @@ export const createCarService = async (
    }
 
 }
+
+
+export const getCarsService = async () => {
+   try {
+      const data = await db.query.vehicles.findMany({
+         with: {
+            model: true,
+            make: true,
+            category: true,
+         },
+      });
+
+      return data;
+   } catch (error) {
+      console.error(error);
+      throw error;
+   }
+};
 

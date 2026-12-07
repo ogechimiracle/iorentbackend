@@ -1,6 +1,6 @@
 
 import type { Response, Request } from "express";
-import { addCategoryService, getCategoryService, createMakeService, getCarMakeService, CreateCarModelService, getCarModelService } from "./cars.service";
+import { addCategoryService, getCategoryService, createMakeService, getCarMakeService, CreateCarModelService, getCarModelService, createCarService, getCarsService } from "./cars.service";
 
 
 export const CreateCarCategory = async(req:Request, res:Response)=>{
@@ -68,9 +68,56 @@ export const CreateCarModel = async(req:Request, res:Response)=>{
 
 
 export const createCar = async(req:Request, res:Response)=>{
+   const {make_id,
+      model_id,
+      category_id,
+      stock_number,
+      ownership_type,
+      condition,
+      operational_status,
+      year,
+      vin,
+      registration_number,
+      transmission,
+      fuel_type,
+      milage_km,
+      color,
+      seats,
+      description,
+      is_active,
+} = req.body
    try {
-      
-   } catch (error:any) {
-     return res.status(200).json({status:false, message:error.message}) 
+      const data = await createCarService(
+         make_id,
+         model_id,
+         category_id,
+         stock_number,
+         ownership_type,
+         condition,
+         operational_status,
+         year,
+         vin,
+         registration_number,
+         transmission,
+         fuel_type,
+         milage_km,
+         color,
+         seats,
+         description,
+         is_active
+      )
+      return res.status(200).json({ status: true, message: "Car created successfully!", data: data })
+   } catch (error: any) {
+      return res.status(200).json({ status: false, message: error.message })
+   }
+}
+
+
+export const getAllCars = async(req:Request, res:Response)=>{
+   try {
+      const data = await getCarsService()
+      return res.status(200).json({ data: data, status: true })
+   } catch (error: any) {
+      return res.status(200).json({ status: false, message: error.message })
    }
 }
